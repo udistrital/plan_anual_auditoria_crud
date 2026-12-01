@@ -21,7 +21,7 @@ export interface FiltrosResumenPlan {
   auditor_id?: number;
   /**
    * Solo auditorías cuyo plan de mejoramiento activo está en esta lista (alcance
-   * del rol Ejecutor: planes asignados en ejecutor_plan). 
+   * del rol Ejecutor: planes asignados en ejecutor_plan).
    */
   plan_ids?: string[];
 }
