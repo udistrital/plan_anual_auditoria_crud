@@ -6942,6 +6942,11 @@
             "format": "date-time",
             "type": "string"
           },
+          "fecha_emision_final": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Fecha de emisión del informe final, independiente de fecha_emision (preliminar). Issue #958."
+          },
           "muestra": {
             "type": "string"
           },
@@ -7000,6 +7005,7 @@
         "required": [
           "auditoria_id",
           "fecha_emision",
+          "fecha_emision_final",
           "muestra",
           "aspecto_general",
           "respuesta_preliminar",

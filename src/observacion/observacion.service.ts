@@ -63,7 +63,7 @@ export class ObservacionService {
   ): Promise<Observacion> {
     const datos: UpdateObservacionDTO = {
       ...updateObservacionDTO,
-      // Texto enriquecido admitido, sin contenido ejecutable 
+      // Texto enriquecido admitido, sin contenido ejecutable
       ...(updateObservacionDTO.observacion !== undefined && {
         observacion: sanitizarHtmlObservacion(updateObservacionDTO.observacion),
       }),

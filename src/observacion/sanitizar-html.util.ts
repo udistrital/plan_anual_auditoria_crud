@@ -14,8 +14,7 @@
  * que no se ve afectado por esta función.
  */
 const ETIQUETAS_PELIGROSAS = /<\/?(script|iframe|object|embed|style)\b[^>]*>/gi;
-const CONTENIDO_SCRIPT_STYLE =
-  /<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi;
+const CONTENIDO_SCRIPT_STYLE = /<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi;
 const ATRIBUTOS_EVENTO = /\s+on\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi;
 const URLS_JAVASCRIPT =
   /\s+(href|src)\s*=\s*("\s*javascript:[^"]*"|'\s*javascript:[^']*'|javascript:[^\s>]+)/gi;
