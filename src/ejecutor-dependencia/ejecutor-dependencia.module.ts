@@ -4,6 +4,10 @@ import {
   EjecutorDependencia,
   EjecutorDependenciaSchema,
 } from './schema/ejecutor-dependencia.schema';
+import {
+  EjecutorPlan,
+  EjecutorPlanSchema,
+} from '../ejecutor-plan/schema/ejecutor-plan.schema';
 import { EjecutorDependenciaController } from './ejecutor-dependencia.controller';
 import { EjecutorDependenciaService } from './ejecutor-dependencia.service';
 
@@ -13,6 +17,10 @@ import { EjecutorDependenciaService } from './ejecutor-dependencia.service';
       {
         name: EjecutorDependencia.name,
         schema: EjecutorDependenciaSchema,
+      },
+      {
+        name: EjecutorPlan.name,
+        schema: EjecutorPlanSchema,
       },
     ]),
   ],

@@ -19,6 +19,11 @@ export interface FiltrosResumenPlan {
   dependencia_ids?: number[];
   /** Solo auditorías donde la persona es auditor de la auditoría o de su plan. */
   auditor_id?: number;
+  /**
+   * Solo auditorías cuyo plan de mejoramiento activo está en esta lista (alcance
+   * del rol Ejecutor: planes asignados en ejecutor_plan). 
+   */
+  plan_ids?: string[];
 }
 
 /** Compara referencias guardadas como texto u ObjectId. */
@@ -41,6 +46,9 @@ export class ResumenPlanMejoramientoService {
     filtros: FiltrosResumenPlan,
   ): Promise<ResumenPlanMejoramiento> {
     if (filtros.dependencia_ids && !filtros.dependencia_ids.length) {
+      return { total_auditorias: 0, por_estado: [] };
+    }
+    if (filtros.plan_ids && !filtros.plan_ids.length) {
       return { total_auditorias: 0, por_estado: [] };
     }
 
@@ -92,7 +100,16 @@ export class ResumenPlanMejoramientoService {
             {
               $match: {
                 activo: true,
-                $expr: mismaReferencia('$auditoria_id', '$$auditoriaId'),
+                // Alcance del Ejecutor: además del enlace a la auditoría, el plan
+                // debe estar en la lista de planes asignados (ejecutor_plan).
+                $expr: filtros.plan_ids
+                  ? {
+                      $and: [
+                        mismaReferencia('$auditoria_id', '$$auditoriaId'),
+                        { $in: [{ $toString: '$_id' }, filtros.plan_ids] },
+                      ],
+                    }
+                  : mismaReferencia('$auditoria_id', '$$auditoriaId'),
               },
             },
             { $limit: 1 },
@@ -101,6 +118,8 @@ export class ResumenPlanMejoramientoService {
           as: 'plan',
         },
       },
+      // Con filtro de planes, una auditoría sin plan asignado no cuenta.
+      ...(filtros.plan_ids ? [{ $unwind: '$plan' } as PipelineStage] : []),
       ...(filtros.auditor_id != null
         ? this.etapasAsignacion(filtros.auditor_id)
         : []),

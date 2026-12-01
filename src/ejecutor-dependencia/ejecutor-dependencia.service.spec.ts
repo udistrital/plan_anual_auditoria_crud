@@ -7,6 +7,7 @@ import {
 } from './ejecutor-dependencia.service';
 import { EjecutorDependencia } from './schema/ejecutor-dependencia.schema';
 import { EjecutorDependenciaDto } from './dto/ejecutor-dependencia.dto';
+import { EjecutorPlan } from '../ejecutor-plan/schema/ejecutor-plan.schema';
 
 const ID = '507f1f77bcf86cd799439011';
 
@@ -28,6 +29,7 @@ const leanExec = (valor: any) => ({
 describe('EjecutorDependenciaService', () => {
   let service: EjecutorDependenciaService;
   let model: Model<EjecutorDependencia>;
+  let planModel: Model<EjecutorPlan>;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -44,11 +46,18 @@ describe('EjecutorDependenciaService', () => {
             updateMany: jest.fn(),
           },
         },
+        {
+          provide: getModelToken(EjecutorPlan.name),
+          useValue: {
+            updateMany: jest.fn(),
+          },
+        },
       ],
     }).compile();
 
     service = module.get(EjecutorDependenciaService);
     model = module.get(getModelToken(EjecutorDependencia.name));
+    planModel = module.get(getModelToken(EjecutorPlan.name));
   });
 
   afterEach(() => jest.clearAllMocks());
@@ -169,6 +178,35 @@ describe('EjecutorDependenciaService', () => {
       await expect(service.desactivarVencidos()).resolves.toEqual({
         desactivados: 0,
       });
+    });
+  });
+
+  describe('delete · cascada a ejecutor_plan', () => {
+    it('al retirar al ejecutor desactiva sus asignaciones de plan vigentes', async () => {
+      jest
+        .spyOn(model, 'findByIdAndUpdate')
+        .mockReturnValue(execResuelve({ _id: ID, activo: false }) as any);
+      const planUpdateSpy = jest
+        .spyOn(planModel, 'updateMany')
+        .mockReturnValue(execResuelve({ modifiedCount: 1 }) as any);
+
+      await service.delete(ID);
+
+      const [filtro, cambios] = planUpdateSpy.mock.calls[0] as any[];
+      expect(filtro.activo).toBe(true);
+      // ejecutor_dependencia_id es ObjectId para coincidir con el campo de la puente.
+      expect(String(filtro.ejecutor_dependencia_id)).toBe(ID);
+      expect(cambios).toMatchObject({ activo: false, actual: false });
+    });
+
+    it('lanza error y no toca ejecutor_plan si la asignación no existe', async () => {
+      jest
+        .spyOn(model, 'findByIdAndUpdate')
+        .mockReturnValue(execResuelve(null) as any);
+      const planUpdateSpy = jest.spyOn(planModel, 'updateMany');
+
+      await expect(service.delete(ID)).rejects.toThrow(`${ID} no existe`);
+      expect(planUpdateSpy).not.toHaveBeenCalled();
     });
   });
 });
