@@ -38,6 +38,11 @@ export class ResumenPlanMejoramientoController {
                 .filter(Boolean)
                 .map(Number),
         auditor_id: query.auditor_id ? Number(query.auditor_id) : undefined,
+        // Ausente: sin filtro de planes; presente y vacío: ninguna auditoría
+        plan_ids:
+          query.plan_ids === undefined
+            ? undefined
+            : String(query.plan_ids).split('|').filter(Boolean),
       });
       res.status(HttpStatus.OK).json({
         Success: true,

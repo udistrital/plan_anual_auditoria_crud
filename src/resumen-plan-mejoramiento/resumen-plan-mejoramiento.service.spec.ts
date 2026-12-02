@@ -89,6 +89,48 @@ describe('ResumenPlanMejoramientoService', () => {
     expect(aggregate).not.toHaveBeenCalled();
   });
 
+  describe('vista del ejecutor', () => {
+    const etapaDe = (pipeline: any[], from: string) =>
+      pipeline.find((etapa) => etapa.$lookup?.from === from);
+
+    it('no consulta la base de datos con una lista de planes vacía', async () => {
+      const resumen = await service.getResumen({ ...filtros, plan_ids: [] });
+
+      expect(resumen).toEqual({ total_auditorias: 0, por_estado: [] });
+      expect(aggregate).not.toHaveBeenCalled();
+    });
+
+    it('restringe el plan a la lista de planes asignados', () => {
+      const pipeline = service.construirPipeline({
+        ...filtros,
+        plan_ids: ['663a', '663b'],
+      }) as any[];
+      const lookupPlan = etapaDe(pipeline, 'plan_mejoramiento');
+
+      expect(lookupPlan.$lookup.pipeline[0].$match.$expr.$and).toContainEqual({
+        $in: [{ $toString: '$_id' }, ['663a', '663b']],
+      });
+    });
+
+    it('descarta las auditorías sin plan asignado con un $unwind del plan', () => {
+      const pipeline = service.construirPipeline({
+        ...filtros,
+        plan_ids: ['663a'],
+      }) as any[];
+      const indiceUnwind = pipeline.findIndex((e) => e.$unwind === '$plan');
+      const indiceGrupo = pipeline.findIndex((e) => e.$group);
+
+      expect(indiceUnwind).toBeGreaterThan(-1);
+      expect(indiceUnwind).toBeLessThan(indiceGrupo);
+    });
+
+    it('sin filtro de planes no agrega el $unwind del plan', () => {
+      const pipeline = service.construirPipeline(filtros) as any[];
+
+      expect(pipeline.some((e) => e.$unwind === '$plan')).toBe(false);
+    });
+  });
+
   describe('vista del auditor', () => {
     const sinDependencias: FiltrosResumenPlan = {
       ...filtros,

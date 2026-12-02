@@ -28,6 +28,15 @@ export class ResumenPlanMejoramientoQueryDto {
   readonly auditor_id?: string;
 
   @ApiProperty({
+    required: false,
+    description:
+      'Solo auditorías cuyo plan de mejoramiento activo está en esta lista, ' +
+      'separada por |. e.g. 663...|664... Es el alcance del rol Ejecutor ' +
+      '(planes asignados en ejecutor_plan). Vacío no devuelve nada.',
+  })
+  readonly plan_ids?: string;
+
+  @ApiProperty({
     required: true,
     description:
       'Estado que debe tener la auditoría (p. ej. informe final aprobado).',

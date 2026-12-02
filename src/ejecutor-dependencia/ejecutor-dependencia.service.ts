@@ -1,12 +1,12 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { FilterDto } from '../filters/filters.dto';
 import { FiltersService } from '../filters/filters.service';
 import { EjecutorDependencia } from './schema/ejecutor-dependencia.schema';
 import { EjecutorDependenciaDto } from './dto/ejecutor-dependencia.dto';
+import { EjecutorPlan } from '../ejecutor-plan/schema/ejecutor-plan.schema';
 
-/** Máximo de ejecutores activos por dependencia (issue #963). */
 export const MAX_EJECUTORES_POR_DEPENDENCIA = 3;
 
 @Injectable()
@@ -14,10 +14,12 @@ export class EjecutorDependenciaService {
   constructor(
     @InjectModel(EjecutorDependencia.name)
     private readonly ejecutorDependenciaModel: Model<EjecutorDependencia>,
+    @InjectModel(EjecutorPlan.name)
+    private readonly ejecutorPlanModel: Model<EjecutorPlan>,
   ) {}
 
   /**
-   * Reglas de negocio de la asignación de ejecutores (issue #963), aplicadas en
+   * Reglas de negocio de la asignación de ejecutores, aplicadas en
    * el CRUD para que no se puedan omitir por peticiones directas ni por
    * asignaciones simultáneas:
    *  1. Cupo: máximo 3 ejecutores activos por dependencia.
@@ -175,6 +177,19 @@ export class EjecutorDependenciaService {
     if (!deleted) {
       throw new Error(`${id} no existe`);
     }
+
+    // Cascada: al retirar al ejecutor de la dependencia, sus asignaciones de plan
+    // (ejecutor_plan) dejan de ser vigentes. Si no, quedan huérfanas y aparecen
+    // en los planes como "Usuario desconocido".
+    if (Types.ObjectId.isValid(id)) {
+      await this.ejecutorPlanModel
+        .updateMany(
+          { ejecutor_dependencia_id: new Types.ObjectId(id), activo: true },
+          { activo: false, actual: false, fecha_modificacion: new Date() },
+        )
+        .exec();
+    }
+
     return deleted;
   }
 
