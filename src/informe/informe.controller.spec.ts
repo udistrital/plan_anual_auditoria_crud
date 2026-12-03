@@ -295,5 +295,34 @@ describe('InformeController', () => {
         Data: mockError.message,
       });
     });
+
+    it.each([
+      ['ausente', undefined],
+      ['vacío', ''],
+      ['con formato inválido', 'hallazgos'],
+      ['de 12 caracteres', 'abcdefghijkl'],
+    ])(
+      'Debería retornar BadRequest si informe-id es %s, sin consultar el servicio',
+      async (_caso, informeId) => {
+        const spy = jest.spyOn(service, 'getHallazgosByInforme');
+
+        const res = {
+          status: jest.fn().mockReturnThis(),
+          json: jest.fn(),
+        };
+
+        await controller.getHallazgos(res as any, informeId as any);
+
+        expect(spy).not.toHaveBeenCalled();
+        expect(res.status).toHaveBeenCalledWith(HttpStatus.BAD_REQUEST);
+        expect(res.json).toHaveBeenCalledWith(
+          expect.objectContaining({
+            Success: false,
+            Status: HttpStatus.BAD_REQUEST,
+            Data: null,
+          }),
+        );
+      },
+    );
   });
 });

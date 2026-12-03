@@ -2268,6 +2268,37 @@
         ]
       }
     },
+    "/informe/hallazgos": {
+      "get": {
+        "operationId": "InformeController_getHallazgos",
+        "parameters": [
+          {
+            "name": "informe-id",
+            "required": true,
+            "in": "query",
+            "description": "ID (ObjectId) del informe",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Devuelve todos los hallazgos del informe en estructura plana."
+          },
+          "400": {
+            "description": "El parámetro informe-id es obligatorio y debe ser un ObjectId válido."
+          },
+          "404": {
+            "description": "Informe no encontrado o sin hallazgos."
+          }
+        },
+        "summary": "Obtener todos los hallazgos de un informe (estructura plana)",
+        "tags": [
+          "informe"
+        ]
+      }
+    },
     "/informe/{id}": {
       "get": {
         "operationId": "InformeController_getById",
@@ -2367,34 +2398,6 @@
           }
         },
         "summary": "Eliminar un informe",
-        "tags": [
-          "informe"
-        ]
-      }
-    },
-    "/informe/{id}/hallazgos": {
-      "get": {
-        "operationId": "InformeController_getHallazgos",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "description": "ID del informe",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Devuelve todos los hallazgos del informe en estructura plana."
-          },
-          "404": {
-            "description": "Informe no encontrado o sin hallazgos."
-          }
-        },
-        "summary": "Obtener todos los hallazgos de un informe (estructura plana)",
         "tags": [
           "informe"
         ]
@@ -3333,7 +3336,7 @@
         ]
       }
     },
-    "/auditoria-gestion/{plan_id}/auditoria-padre-borrador": {
+    "/auditoria-gestion/auditoria-padre-borrador/{plan_id}": {
       "delete": {
         "operationId": "AuditoriaGestionController_deleteMasivo",
         "parameters": [
@@ -3374,7 +3377,7 @@
         ]
       }
     },
-    "/auditoria-gestion/{plan_id}/auditoria/{auditoria_id}": {
+    "/auditoria-gestion/auditoria/{plan_id}/{auditoria_id}": {
       "delete": {
         "operationId": "AuditoriaGestionController_deleteUnica",
         "parameters": [
