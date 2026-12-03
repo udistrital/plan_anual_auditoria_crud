@@ -151,7 +151,7 @@ Historial de estados de auditorías padre.
 | auditoria_padre_id | ObjectId | No | Referencia a auditoria_padre |
 | usuario_id | Number | No | ID del tercero que cambió el estado (nulo en los estados automáticos) |
 | usuario_rol | String | No | Código del rol con el que actuó (nulo en los estados automáticos) |
-| observacion | String | No | Motivo o comentario del cambio; el CRUD genera «Estado inicial» y «Cambio de estado» cuando no se envía |
+| observacion | String | No | Motivo o comentario del cambio. Cuando el registro lo crea el CRUD al crear o actualizar la `auditoria_padre` con un `estado_id` nuevo, el texto es fijo: «Estado inicial» o «Cambio de estado» |
 | actual | Boolean | No | Indica el único registro vigente del historial |
 | estado_id | Number | No | ID del estado (parámetro); el CRUD lo copia a `auditoria_padre.estado_id` |
 
@@ -229,7 +229,7 @@ Historial de estados de auditorías individuales.
 | auditoria_id | ObjectId | No | Referencia a auditoria |
 | usuario_id | Number | No | ID del tercero que cambió el estado (nulo en los estados automáticos) |
 | usuario_rol | String | No | Código del rol con el que actuó (nulo en los estados automáticos) |
-| observacion | String | No | Motivo o comentario del cambio; el CRUD genera «Estado inicial» y «Cambio de estado» cuando no se envía |
+| observacion | String | No | Motivo o comentario del cambio; el CRUD no genera ningún texto, lo envía quien registra el estado |
 | actual | Boolean | No | Indica el único registro vigente del historial |
 | estado_id | Number | No | ID del estado (parámetro); el CRUD lo copia a `auditoria.estado_id` |
 
@@ -296,7 +296,7 @@ Relaciones: N:1 auditoria
 
 ### informe
 
-Informe de la auditoría (preliminar y final). Hay uno por auditoría, que se crea al iniciar la ejecución; los hallazgos viven en la colección `hallazgo`.
+Informe de la auditoría (preliminar y final). Normalmente hay uno por auditoría: el MF lo crea si no existe (el CRUD no impone la unicidad); los hallazgos viven en la colección `hallazgo`.
 
 | Campo | Tipo | Requerido | Descripción |
 |-------|------|-----------|-------------|
@@ -399,13 +399,13 @@ Campo Oikos: dependencia_origen_id, dependencia_destino_id.
 
 | Campo | Tipo | Requerido | Descripción |
 |-------|------|-----------|-------------|
-| usuario_id | Number | Sí | ID del tercero que registró la remisión |
+| usuario_id | Number | Sí | ID del tercero que registró la remisión (OBLIGATORIO) |
 | usuario_rol | String | No | Rol del usuario al registrar |
-| observacion | String | Sí | Justificación de la remisión |
-| estado | String | Sí | Estado de la remisión (texto libre, sin catálogo en el schema; ver Observaciones para el Product Owner) |
-| activo | Boolean | Sí | Indicador de estado activo |
-| fecha_creacion | Date | Sí | Fecha de creación |
-| fecha_modificacion | Date | Sí | Fecha de última actualización |
+| observacion | String | Sí | Justificación de la remisión (OBLIGATORIO) |
+| estado | String | Sí | Estado de la remisión (texto libre, sin catálogo en el schema; ver Observaciones para el Product Owner) (OBLIGATORIO) |
+| activo | Boolean | Sí | Indicador de estado activo (OBLIGATORIO) |
+| fecha_creacion | Date | Sí | Fecha de creación (OBLIGATORIO) |
+| fecha_modificacion | Date | Sí | Fecha de última actualización (OBLIGATORIO) |
 
 Relaciones: N:1 hallazgo
 
@@ -843,7 +843,7 @@ Relaciones: N:1 auditoria_externa
 
 ### ejecutor_dependencia
 
-Asignación del rol Ejecutor a una persona por dependencia (issue SÍSIFO v2). Una dependencia puede tener hasta 3 ejecutores activos (el CRUD rechaza el cuarto) y una persona sólo puede ser ejecutor activo de una dependencia a la vez. El CRUD expone `PATCH /ejecutor-dependencia/desactivar-vencidos`, que un job externo debe invocar para desactivar las asignaciones con `fecha_fin` vencida (no hay planificador dentro del repo). Al desactivar o eliminar una asignación, `activo` y `actual` pasan juntos a false y se desactivan en cascada sus `ejecutor_plan`; el MID consulta siempre con `actual = true` y `activo = true`.
+Asignación del rol Ejecutor a una persona por dependencia (issue SÍSIFO v2). Una dependencia puede tener hasta 3 ejecutores activos (el CRUD rechaza el cuarto) y una persona sólo puede ser ejecutor activo de una dependencia a la vez. El CRUD expone `PATCH /ejecutor-dependencia/desactivar-vencidos`, que un job externo debe invocar para desactivar las asignaciones con `fecha_fin` vencida (no hay planificador dentro del repo). Al eliminar una asignación (`DELETE`) y al desactivar las vencidas, `activo` y `actual` pasan juntos a false; sólo `DELETE` desactiva además en cascada sus `ejecutor_plan`. Ni `desactivar-vencidos` ni un `PUT` con `activo: false` tocan los `ejecutor_plan` (un `PUT` tampoco cambia `actual`), por lo que las filas de `ejecutor_plan` de un ejecutor vencido pueden seguir activas. El MID consulta siempre con `actual = true` y `activo = true`.
 
 | Campo | Tipo | Requerido | Descripción |
 |-------|------|-----------|-------------|
@@ -877,7 +877,7 @@ Relaciones: 1:N ejecutor_plan. Los planes de mejoramiento de la dependencia se r
 
 ### ejecutor_plan
 
-Tabla puente (relación N:N) entre un ejecutor de la dependencia y los planes de mejoramiento concretos que se le asignan. El CRUD valida que el ejecutor esté vigente, que el plan pertenezca a su dependencia y que no se duplique la asignación vigente; al desactivar o vencer al ejecutor, sus filas se desactivan en cascada.
+Tabla puente (relación N:N) entre un ejecutor de la dependencia y los planes de mejoramiento concretos que se le asignan. El CRUD valida que el ejecutor esté vigente, que el plan pertenezca a su dependencia y que no se duplique la asignación vigente; sus filas se desactivan en cascada sólo cuando se elimina al ejecutor (`DELETE /ejecutor-dependencia/:id`); al vencer la asignación no se desactivan (ver Observaciones para el Product Owner).
 
 | Campo | Tipo | Requerido | Descripción |
 |-------|------|-----------|-------------|
@@ -994,7 +994,7 @@ Campos o colecciones cuyo propósito de negocio no se puede confirmar sólo con 
 | 4 | informe | informe_final | Con #958 la fecha del informe final salió a `fecha_emision_final`. El paso «Informe Final» del MF está comentado y el MID ya no envía `informe_final` a la plantilla. ¿Se retira el campo? |
 | 5 | informe | fecha_emision / fecha_emision_final / fecha_aprobacion_informe | ¿Cuál es la fecha oficial del informe preliminar, del final y de la aprobación, y en qué orden se registran? |
 | 6 | informe | dias_revision | ¿Los 3 días hábiles por defecto y sus ampliaciones son regla de negocio fija o configurable? |
-| 7 | ejecutor_dependencia | actual | `actual` y `activo` se crean en true y se desactivan siempre juntos (borrado, vencimiento) y el MID filtra por ambos. ¿Se mantiene `actual` o puede retirarse? |
+| 7 | ejecutor_dependencia | actual | `actual` y `activo` se crean en true y se desactivan juntos en el borrado y el vencimiento, pero un `PUT` con `activo: false` sólo cambia `activo`; el MID filtra por ambos. ¿Se mantiene `actual` o puede retirarse? Además, al vencer una asignación sus `ejecutor_plan` siguen activos (sólo `DELETE` los desactiva): ¿es esperado o debe corregirse en el CRUD? |
 | 8 | documento | metadatos | Objeto libre; las claves en uso están listadas en la descripción. ¿Son las únicas esperadas por tipo de documento? |
 | 9 | notificacion_registro | plantilla, metadato | `referencia_tipo` es texto libre; el MF escribe `PAA`, `AUDITORIA INTERNA`, `AUDITORIA SEGUIMIENTO` y `PLAN MEJORAMIENTO`. ¿Son esos los tipos oficiales y qué plantillas y metadato corresponden a cada uno? |
 | 10 | plan_mejoramiento | auditoria_id / auditoria_externa_id | Exactamente uno de los dos debería estar presente, pero el schema no lo exige (el MID de externas crea el plan sin `auditoria_id`). En la práctica hay un plan por auditoría y uno por auditoría externa. ¿Se confirma la regla y la relación 1:1? |
