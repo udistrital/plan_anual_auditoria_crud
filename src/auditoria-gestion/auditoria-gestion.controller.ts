@@ -115,7 +115,7 @@ export class AuditoriaGestionController {
     }
   }
 
-  @Delete('/:plan_id/auditoria-padre-borrador')
+  @Delete('/auditoria-padre-borrador/:plan_id')
   @ApiOperation({
     summary:
       'Eliminar lógicamente auditorías padre en estado borrador de un plan',
@@ -163,7 +163,7 @@ export class AuditoriaGestionController {
     }
   }
 
-  @Delete('/:plan_id/auditoria/:auditoria_id')
+  @Delete('/auditoria/:plan_id/:auditoria_id')
   @ApiOperation({
     summary: 'Eliminar lógicamente una auditoría padre específica',
   })

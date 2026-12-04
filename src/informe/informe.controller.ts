@@ -19,8 +19,11 @@ import {
   ApiResponse,
   ApiParam,
   ApiBody,
+  ApiQuery,
 } from '@nestjs/swagger';
 import { ParseObjectIdPipe } from 'src/pipes/parse-object-id/parse-object-id.pipe';
+
+const OBJECT_ID_REGEX = /^[a-f\d]{24}$/i;
 
 @ApiTags('informe')
 @Controller('informe')
@@ -84,6 +87,63 @@ export class InformeController {
         Status: HttpStatus.NOT_FOUND,
         Message:
           'Error en servicio GetAll: la peticion contiene un parametro incorrecto o no existe un registro',
+        Data: error.message,
+      });
+    }
+  }
+
+  // Ruta estática: debe declararse antes de @Get('/:id') para que
+  // "hallazgos" no se interprete como el id de un informe.
+  @Get('/hallazgos')
+  @ApiOperation({
+    summary: 'Obtener todos los hallazgos de un informe (estructura plana)',
+  })
+  @ApiQuery({
+    name: 'informe-id',
+    type: 'string',
+    required: true,
+    description: 'ID (ObjectId) del informe',
+  })
+  @ApiResponse({
+    status: 200,
+    description:
+      'Devuelve todos los hallazgos del informe en estructura plana.',
+  })
+  @ApiResponse({
+    status: 400,
+    description:
+      'El parámetro informe-id es obligatorio y debe ser un ObjectId válido.',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Informe no encontrado o sin hallazgos.',
+  })
+  async getHallazgos(@Res() res, @Query('informe-id') informeId: string) {
+    if (typeof informeId !== 'string' || !OBJECT_ID_REGEX.test(informeId)) {
+      return res.status(HttpStatus.BAD_REQUEST).json({
+        Success: false,
+        Status: HttpStatus.BAD_REQUEST,
+        Message:
+          'Error al obtener hallazgos del informe: el parámetro informe-id es obligatorio y debe ser un ObjectId válido',
+        Data: null,
+      });
+    }
+
+    try {
+      const hallazgos =
+        await this.informeService.getHallazgosByInforme(informeId);
+      res.status(HttpStatus.OK).json({
+        Success: true,
+        Status: HttpStatus.OK,
+        Message: 'Peticion Exitosa',
+        Data: hallazgos,
+        MetaData: { Count: hallazgos.length },
+      });
+    } catch (error: any) {
+      res.status(HttpStatus.NOT_FOUND).json({
+        Success: false,
+        Status: HttpStatus.NOT_FOUND,
+        Message: 'Error al obtener hallazgos del informe',
         Data: error.message,
       });
     }
@@ -178,40 +238,6 @@ export class InformeController {
         Status: HttpStatus.NOT_FOUND,
         Message:
           'Error en el servicio Delete: la peticion contiene parametros incorrectos',
-        Data: error.message,
-      });
-    }
-  }
-
-  @Get('/:id/hallazgos')
-  @ApiOperation({
-    summary: 'Obtener todos los hallazgos de un informe (estructura plana)',
-  })
-  @ApiParam({ name: 'id', type: 'string', description: 'ID del informe' })
-  @ApiResponse({
-    status: 200,
-    description:
-      'Devuelve todos los hallazgos del informe en estructura plana.',
-  })
-  @ApiResponse({
-    status: 404,
-    description: 'Informe no encontrado o sin hallazgos.',
-  })
-  async getHallazgos(@Res() res, @Param('id') id: string) {
-    try {
-      const hallazgos = await this.informeService.getHallazgosByInforme(id);
-      res.status(HttpStatus.OK).json({
-        Success: true,
-        Status: HttpStatus.OK,
-        Message: 'Peticion Exitosa',
-        Data: hallazgos,
-        MetaData: { Count: hallazgos.length },
-      });
-    } catch (error: any) {
-      res.status(HttpStatus.NOT_FOUND).json({
-        Success: false,
-        Status: HttpStatus.NOT_FOUND,
-        Message: 'Error al obtener hallazgos del informe',
         Data: error.message,
       });
     }
