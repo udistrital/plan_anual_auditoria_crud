@@ -125,7 +125,9 @@ export class ResumenPlanMejoramientoService {
         : []),
       {
         $group: {
-          _id: { $ifNull: [{ $arrayElemAt: ['$plan.estado_id', 0] }, null] },
+          _id: filtros.plan_ids
+            ? { $ifNull: ['$plan.estado_id', null] }
+            : { $ifNull: [{ $arrayElemAt: ['$plan.estado_id', 0] }, null] },
           cantidad: { $sum: 1 },
         },
       },
