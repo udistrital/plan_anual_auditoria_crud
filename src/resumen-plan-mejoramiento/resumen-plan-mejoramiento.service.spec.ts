@@ -129,6 +129,26 @@ describe('ResumenPlanMejoramientoService', () => {
 
       expect(pipeline.some((e) => e.$unwind === '$plan')).toBe(false);
     });
+
+    // Tras el $unwind, $plan es un documento: tomar el estado con $arrayElemAt
+    // (como si fuera array) hace fallar la agregación y el CRUD responde 404.
+    it('agrupa por el estado del plan ya desenrollado, sin $arrayElemAt', () => {
+      const grupo = (
+        service.construirPipeline({ ...filtros, plan_ids: ['663a'] }) as any[]
+      ).find((e) => e.$group);
+
+      expect(grupo.$group._id).toEqual({ $ifNull: ['$plan.estado_id', null] });
+    });
+
+    it('sin filtro de planes agrupa tomando el primer elemento del array plan', () => {
+      const grupo = (service.construirPipeline(filtros) as any[]).find(
+        (e) => e.$group,
+      );
+
+      expect(grupo.$group._id).toEqual({
+        $ifNull: [{ $arrayElemAt: ['$plan.estado_id', 0] }, null],
+      });
+    });
   });
 
   describe('vista del auditor', () => {
