@@ -6,6 +6,7 @@ import { AccionMejoraDto } from './dto/accion-mejora.dto';
 import { PlanMejoramiento } from '../plan-mejoramiento/schema/plan-mejoramiento.schema';
 import { Hallazgo } from '../hallazgo/schemas/hallazgo.schema';
 import { AccionMejoraEstado } from '../accion-mejora-estado/schema/accion-mejora-estado.schema';
+import { AuditoriaExternaHallazgo } from '../auditoria-externa-hallazgo/schema/auditoria-externa-hallazgo.schema';
 import { Model, Types } from 'mongoose';
 import { FilterDto } from '../filters/filters.dto';
 
@@ -65,6 +66,14 @@ describe('AccionMejoraService', () => {
         {
           provide: getModelToken(Hallazgo.name),
           useValue: { findById: jest.fn() },
+        },
+        {
+          provide: getModelToken(AuditoriaExternaHallazgo.name),
+          useValue: {
+            findById: jest.fn().mockReturnValue({
+              exec: jest.fn().mockResolvedValue(null),
+            }),
+          },
         },
         {
           provide: getModelToken(AccionMejoraEstado.name),
