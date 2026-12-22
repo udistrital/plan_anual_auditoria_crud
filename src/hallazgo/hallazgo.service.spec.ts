@@ -218,6 +218,30 @@ describe('HallazgoService', () => {
         hallazgoService.updateHallazgo(mockHallazgo._id, mockUpdateHallazgoDto),
       ).rejects.toThrow(`Hallazgo ${mockHallazgo._id} no existe`);
     });
+
+    it('Debería guardar la dependencia responsable y la formulación terminada de un hallazgo remitido (#987)', async () => {
+      const remision: UpdateHallazgoDTO = {
+        dependencia_responsable_id: [22],
+        fecha_formulacion_terminada: new Date('2026-12-21T15:00:00Z'),
+        formulacion_terminada_por: 93543,
+        formulacion_terminada_por_rol: 'JEFE_DEPENDENCIA',
+      };
+      jest.spyOn(hallazgoModel, 'findByIdAndUpdate').mockReturnValue({
+        exec: jest.fn().mockResolvedValue({ ...mockHallazgo, ...remision }),
+      } as any);
+
+      const result = await hallazgoService.updateHallazgo(
+        mockHallazgo._id,
+        remision,
+      );
+
+      expect(hallazgoModel.findByIdAndUpdate).toHaveBeenCalledWith(
+        mockHallazgo._id,
+        remision,
+        { new: true },
+      );
+      expect(result).toEqual(expect.objectContaining(remision));
+    });
   });
 
   describe('deleteHallazgo', () => {
