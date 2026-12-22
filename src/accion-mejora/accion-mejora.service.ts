@@ -7,6 +7,7 @@ import { AccionMejora } from './schema/accion-mejora.schema';
 import { AccionMejoraDto } from './dto/accion-mejora.dto';
 import { PlanMejoramiento } from '../plan-mejoramiento/schema/plan-mejoramiento.schema';
 import { Hallazgo } from '../hallazgo/schemas/hallazgo.schema';
+import { AuditoriaExternaHallazgo } from '../auditoria-externa-hallazgo/schema/auditoria-externa-hallazgo.schema';
 import { AccionMejoraEstado } from '../accion-mejora-estado/schema/accion-mejora-estado.schema';
 
 @Injectable()
@@ -18,6 +19,8 @@ export class AccionMejoraService {
     private readonly planMejoramientoModel: Model<PlanMejoramiento>,
     @InjectModel(Hallazgo.name)
     private readonly hallazgoModel: Model<Hallazgo>,
+    @InjectModel(AuditoriaExternaHallazgo.name)
+    private readonly auditoriaExternaHallazgoModel: Model<AuditoriaExternaHallazgo>,
     @InjectModel(AccionMejoraEstado.name)
     private readonly accionMejoraEstadoModel: Model<AccionMejoraEstado>,
   ) {}
@@ -38,10 +41,13 @@ export class AccionMejoraService {
       }
     }
     if (dto.hallazgo_id) {
-      const hallazgo = await this.hallazgoModel
-        .findById(dto.hallazgo_id)
-        .exec();
-      if (!hallazgo) {
+      // El hallazgo puede ser interno (colección hallazgo) o de auditoría externa
+      // (auditoria-externa-hallazgo): las acciones de planes externos apuntan a este último.
+      const [hallazgo, hallazgoExterno] = await Promise.all([
+        this.hallazgoModel.findById(dto.hallazgo_id).exec(),
+        this.auditoriaExternaHallazgoModel.findById(dto.hallazgo_id).exec(),
+      ]);
+      if (!hallazgo && !hallazgoExterno) {
         throw new Error(
           `Hallazgo relacionado con id ${dto.hallazgo_id} no existe`,
         );
