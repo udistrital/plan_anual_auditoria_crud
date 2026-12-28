@@ -24,3 +24,5 @@ export class ResponsableAccion extends Document {
 
 export const ResponsableAccionSchema =
   SchemaFactory.createForClass(ResponsableAccion);
+// Responsables de una acción (tablero de control, #985)
+ResponsableAccionSchema.index({ accion_mejora_id: 1, activo: 1 });

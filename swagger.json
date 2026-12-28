@@ -4151,6 +4151,61 @@
         ]
       }
     },
+    "/resumen-plan-mejoramiento/tablero": {
+      "get": {
+        "operationId": "ResumenPlanMejoramientoController_getTablero",
+        "parameters": [
+          {
+            "name": "vigencia_id",
+            "required": false,
+            "in": "query",
+            "description": "Vigencia de los planes. Obligatoria si no se envía plan_id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "plan_id",
+            "required": false,
+            "in": "query",
+            "description": "Un solo plan de mejoramiento. Si se envía, se ignora la vigencia.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "estado_auditoria_id",
+            "required": true,
+            "in": "query",
+            "description": "Estado de la auditoría interna con informe final aprobado: desde ahí se espera su plan.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tipo_soporte_id",
+            "required": true,
+            "in": "query",
+            "description": "documento.tipo_id de los soportes de avance de las acciones.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Devuelve { planes, acciones }."
+          },
+          "400": {
+            "description": "Parámetros incorrectos."
+          }
+        },
+        "summary": "Planes de mejoramiento de una vigencia (o uno solo) y sus acciones, con auditoría, auditores, responsables, soportes y calificación vigente ya cruzados",
+        "tags": [
+          "resumen-plan-mejoramiento"
+        ]
+      }
+    },
     "/plan-mejoramiento-estado": {
       "post": {
         "operationId": "PlanMejoramientoEstadoController_post",

@@ -6,6 +6,7 @@ import {
 } from '../auditoria-padre/schemas/auditoria-padre.schema';
 import { ResumenPlanMejoramientoController } from './resumen-plan-mejoramiento.controller';
 import { ResumenPlanMejoramientoService } from './resumen-plan-mejoramiento.service';
+import { TableroPlanMejoramientoService } from './tablero-plan-mejoramiento.service';
 
 @Module({
   imports: [
@@ -14,6 +15,6 @@ import { ResumenPlanMejoramientoService } from './resumen-plan-mejoramiento.serv
     ]),
   ],
   controllers: [ResumenPlanMejoramientoController],
-  providers: [ResumenPlanMejoramientoService],
+  providers: [ResumenPlanMejoramientoService, TableroPlanMejoramientoService],
 })
 export class ResumenPlanMejoramientoModule {}
