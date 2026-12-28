@@ -1920,6 +1920,43 @@
         ]
       }
     },
+    "/documento/firmas/{id}": {
+      "put": {
+        "operationId": "DocumentoController_guardarFirma",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuardarFirmaDocumentoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Firma guardada."
+          },
+          "409": {
+            "description": "El documento cambió, ya no está vigente o la dependencia ya firmó."
+          }
+        },
+        "summary": "Agrega una firma solo si el documento sigue vigente y es el que se firmó (#979)",
+        "tags": [
+          "documento"
+        ]
+      }
+    },
     "/auditor": {
       "post": {
         "operationId": "AuditorController_post",
@@ -3849,6 +3886,281 @@
         "summary": "Eliminar una observación por su ID",
         "tags": [
           "observacion"
+        ]
+      }
+    },
+    "/plan-mejoramiento/confirmaciones/{id}": {
+      "post": {
+        "operationId": "PlanMejoramientoControlController_confirmar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmarDependenciaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Check registrado (o ya existía)."
+          },
+          "409": {
+            "description": "Estado no editable o turno ocupado."
+          }
+        },
+        "summary": "La dependencia marca su check, si el plan es editable y nadie tiene el turno",
+        "tags": [
+          "plan-mejoramiento"
+        ]
+      }
+    },
+    "/plan-mejoramiento/confirmaciones-retiro/{id}": {
+      "put": {
+        "operationId": "PlanMejoramientoControlController_retirarConfirmaciones",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetirarConfirmacionesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Checks retirados; el plan se puede editar."
+          },
+          "409": {
+            "description": "Estado no editable o turno ocupado."
+          }
+        },
+        "summary": "Quita checks; también es la guarda de toda edición de acciones del plan",
+        "tags": [
+          "plan-mejoramiento"
+        ]
+      }
+    },
+    "/plan-mejoramiento/campos-formulacion/{id}": {
+      "put": {
+        "operationId": "PlanMejoramientoControlController_actualizarCamposFormulacion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CamposFormulacionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Plan actualizado."
+          },
+          "409": {
+            "description": "Estado no editable o turno ocupado."
+          }
+        },
+        "summary": "Cambia la fecha fin si el plan es editable y nadie tiene el turno",
+        "tags": [
+          "plan-mejoramiento"
+        ]
+      }
+    },
+    "/plan-mejoramiento/bloqueos/{id}": {
+      "post": {
+        "operationId": "PlanMejoramientoControlController_tomarBloqueo",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TomarBloqueoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Turno entregado."
+          },
+          "409": {
+            "description": "Turno ocupado, estado no válido o faltan checks."
+          }
+        },
+        "summary": "Toma el turno del plan si está libre o vencido; devuelve el token",
+        "tags": [
+          "plan-mejoramiento"
+        ]
+      },
+      "get": {
+        "operationId": "PlanMejoramientoControlController_consultarBloqueo",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Turno vigente del plan, sin el token; null si está libre",
+        "tags": [
+          "plan-mejoramiento"
+        ]
+      }
+    },
+    "/plan-mejoramiento/bloqueos-verificacion/{id}": {
+      "put": {
+        "operationId": "PlanMejoramientoControlController_verificarTitular",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LiberarBloqueoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Indica si el token es el del turno guardado, sin revelarlo",
+        "tags": [
+          "plan-mejoramiento"
+        ]
+      }
+    },
+    "/plan-mejoramiento/bloqueos-liberacion/{id}": {
+      "put": {
+        "operationId": "PlanMejoramientoControlController_liberarBloqueo",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LiberarBloqueoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Libera el turno si el token coincide",
+        "tags": [
+          "plan-mejoramiento"
+        ]
+      }
+    },
+    "/plan-mejoramiento/transiciones/{id}": {
+      "put": {
+        "operationId": "PlanMejoramientoControlController_transicion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransicionPlanDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Estado cambiado."
+          },
+          "409": {
+            "description": "El plan no estaba en el estado esperado o el turno no coincide."
+          }
+        },
+        "summary": "Cambia el estado si se cumple la condición y registra el historial en la misma solicitud",
+        "tags": [
+          "plan-mejoramiento"
         ]
       }
     },
@@ -7681,6 +7993,62 @@
           "fecha_creacion"
         ]
       },
+      "FirmanteDocumentoDto": {
+        "type": "object",
+        "properties": {
+          "dependencia_id": {
+            "type": "number"
+          },
+          "usuario_id": {
+            "type": "number"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "cargo": {
+            "type": "string"
+          },
+          "oficina": {
+            "type": "string"
+          },
+          "tipo_id": {
+            "type": "string"
+          },
+          "identificacion": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "dependencia_id",
+          "usuario_id",
+          "nombre"
+        ]
+      },
+      "GuardarFirmaDocumentoDto": {
+        "type": "object",
+        "properties": {
+          "nuxeo_enlace_base": {
+            "type": "string",
+            "description": "nuxeo_enlace del PDF que se firmó"
+          },
+          "nuxeo_id": {
+            "type": "number"
+          },
+          "nuxeo_enlace": {
+            "type": "string",
+            "description": "nuxeo_enlace del PDF firmado"
+          },
+          "firma": {
+            "$ref": "#/components/schemas/FirmanteDocumentoDto"
+          }
+        },
+        "required": [
+          "nuxeo_enlace_base",
+          "nuxeo_id",
+          "nuxeo_enlace",
+          "firma"
+        ]
+      },
       "AuditorDTO": {
         "type": "object",
         "properties": {
@@ -8286,6 +8654,187 @@
           }
         }
       },
+      "ConfirmarDependenciaDto": {
+        "type": "object",
+        "properties": {
+          "dependencia_id": {
+            "type": "number"
+          },
+          "usuario_id": {
+            "type": "number"
+          },
+          "usuario_rol": {
+            "type": "string"
+          },
+          "estados_permitidos": {
+            "description": "Estados del plan en los que se puede confirmar",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "dependencia_id",
+          "usuario_id",
+          "estados_permitidos"
+        ]
+      },
+      "RetirarConfirmacionesDto": {
+        "type": "object",
+        "properties": {
+          "dependencia_ids": {
+            "description": "Dependencias que pierden el check. Vacío: solo comprueba que el plan se pueda editar.",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "estados_permitidos": {
+            "description": "Estados del plan en los que se puede editar",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "dependencia_ids",
+          "estados_permitidos"
+        ]
+      },
+      "CamposFormulacionDto": {
+        "type": "object",
+        "properties": {
+          "fecha_fin": {
+            "type": "object"
+          },
+          "estados_permitidos": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "estados_permitidos"
+        ]
+      },
+      "TomarBloqueoDto": {
+        "type": "object",
+        "properties": {
+          "operacion": {
+            "type": "string",
+            "enum": [
+              "GENERAR",
+              "FIRMAR",
+              "ENVIAR"
+            ]
+          },
+          "dependencia_id": {
+            "type": "number"
+          },
+          "usuario_id": {
+            "type": "number"
+          },
+          "estados_permitidos": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "dependencias_requeridas": {
+            "description": "Si se envía, el turno solo se entrega si todas estas dependencias tienen el check",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "duracion_segundos": {
+            "type": "number",
+            "description": "Duración del turno en segundos (60 a 900). Por defecto 300."
+          }
+        },
+        "required": [
+          "operacion",
+          "dependencia_id",
+          "usuario_id",
+          "estados_permitidos"
+        ]
+      },
+      "LiberarBloqueoDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ]
+      },
+      "HistorialTransicionDto": {
+        "type": "object",
+        "properties": {
+          "usuario_id": {
+            "type": "number"
+          },
+          "usuario_rol": {
+            "type": "string"
+          },
+          "observacion": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "usuario_id"
+        ]
+      },
+      "TransicionPlanDto": {
+        "type": "object",
+        "properties": {
+          "estados_origen": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "estado_destino": {
+            "type": "number"
+          },
+          "token": {
+            "type": "string",
+            "description": "Exige que el turno lo tenga quien envía este token"
+          },
+          "exigir_bloqueo_libre": {
+            "type": "boolean",
+            "description": "Exige que nadie tenga el turno (libre o vencido)"
+          },
+          "liberar_bloqueo": {
+            "type": "boolean",
+            "description": "Libera el turno al cambiar de estado"
+          },
+          "vaciar_confirmaciones": {
+            "type": "boolean",
+            "description": "Quita todos los checks"
+          },
+          "retirar_confirmaciones": {
+            "description": "Quita el check de estas dependencias",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "historial": {
+            "$ref": "#/components/schemas/HistorialTransicionDto"
+          }
+        },
+        "required": [
+          "estados_origen",
+          "estado_destino",
+          "historial"
+        ]
+      },
       "PlanMejoramientoDto": {
         "type": "object",
         "properties": {
@@ -8313,6 +8862,11 @@
           "fecha_limite": {
             "format": "date-time",
             "type": "string"
+          },
+          "fecha_fin": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Fin del plan (#979). Se cambia por el MID, que valida el tope de 12 meses y las acciones."
           },
           "estado_id": {
             "type": "number"
