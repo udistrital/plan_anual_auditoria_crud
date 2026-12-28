@@ -7933,6 +7933,29 @@
           "rechazado_por_rol": {
             "type": "string",
             "description": "Rol del usuario que rechazó el hallazgo"
+          },
+          "dependencia_responsable_id": {
+            "description": "Dependencias (Oikos) a cargo de formular el hallazgo en el plan de mejoramiento. Vacío = las de la auditoría; la remisión la reemplaza por la dependencia destino",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "fecha_formulacion_terminada": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "Fecha en que la dependencia responsable de un hallazgo remitido declaró terminada su formulación (null = en formulación)"
+          },
+          "formulacion_terminada_por": {
+            "type": "number",
+            "nullable": true,
+            "description": "ID de la persona que marcó la formulación del hallazgo remitido como terminada"
+          },
+          "formulacion_terminada_por_rol": {
+            "type": "string",
+            "nullable": true,
+            "description": "Rol con el que se marcó la formulación del hallazgo remitido como terminada"
           }
         }
       },
@@ -7961,7 +7984,29 @@
             "type": "string"
           },
           "estado": {
-            "type": "string"
+            "type": "string",
+            "description": "Estado de la remisión: 'pendiente' al remitir; 'aceptada' o 'rechazada' cuando responde la dependencia destino"
+          },
+          "respuesta_observacion": {
+            "type": "string",
+            "nullable": true,
+            "description": "Motivo del rechazo u observación al aceptar, escrito por la dependencia destino"
+          },
+          "respondida_por": {
+            "type": "number",
+            "nullable": true,
+            "description": "ID de la persona (Terceros) que respondió la remisión"
+          },
+          "respondida_por_rol": {
+            "type": "string",
+            "nullable": true,
+            "description": "Rol con el que se respondió la remisión"
+          },
+          "fecha_respuesta": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "Fecha en que la dependencia destino respondió la remisión"
           },
           "activo": {
             "type": "boolean"

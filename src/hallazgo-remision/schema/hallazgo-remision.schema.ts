@@ -22,8 +22,22 @@ export class HallazgoRemision extends Document {
   @Prop({ required: true })
   observacion: string;
 
+  // 'pendiente' al remitir; 'aceptada' o 'rechazada' cuando responde la dependencia destino (#987)
   @Prop({ required: true })
   estado: string;
+
+  // Respuesta de la dependencia destino (#987): motivo del rechazo (obligatorio en el MID) u observación al aceptar
+  @Prop({ required: false, default: null })
+  respuesta_observacion: string | null;
+
+  @Prop({ required: false, default: null })
+  respondida_por: number | null;
+
+  @Prop({ required: false, default: null })
+  respondida_por_rol: string | null;
+
+  @Prop({ required: false, type: Date, default: null })
+  fecha_respuesta: Date | null;
 
   @Prop({ required: true })
   activo: boolean;

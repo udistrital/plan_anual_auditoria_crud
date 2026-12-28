@@ -20,8 +20,41 @@ export class HallazgoRemisionDTO {
   @ApiProperty()
   readonly observacion: string;
 
-  @ApiProperty()
+  @ApiProperty({
+    description:
+      "Estado de la remisión: 'pendiente' al remitir; 'aceptada' o 'rechazada' cuando responde la dependencia destino",
+  })
   readonly estado: string;
+
+  @ApiProperty({
+    required: false,
+    nullable: true,
+    description:
+      'Motivo del rechazo u observación al aceptar, escrito por la dependencia destino',
+  })
+  readonly respuesta_observacion?: string | null;
+
+  @ApiProperty({
+    required: false,
+    nullable: true,
+    description: 'ID de la persona (Terceros) que respondió la remisión',
+  })
+  readonly respondida_por?: number | null;
+
+  @ApiProperty({
+    required: false,
+    nullable: true,
+    description: 'Rol con el que se respondió la remisión',
+  })
+  readonly respondida_por_rol?: string | null;
+
+  @ApiProperty({
+    required: false,
+    type: Date,
+    nullable: true,
+    description: 'Fecha en que la dependencia destino respondió la remisión',
+  })
+  readonly fecha_respuesta?: Date | null;
 
   @ApiProperty()
   activo: boolean;

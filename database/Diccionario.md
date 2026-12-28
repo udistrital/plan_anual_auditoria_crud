@@ -406,7 +406,11 @@ Campo Oikos: dependencia_origen_id, dependencia_destino_id.
 | usuario_id | Number | Sí | ID del tercero que registró la remisión (OBLIGATORIO) |
 | usuario_rol | String | No | Rol del usuario al registrar |
 | observacion | String | Sí | Justificación de la remisión (OBLIGATORIO) |
-| estado | String | Sí | Estado de la remisión (texto libre, sin catálogo en el schema; ver Observaciones para el Product Owner) (OBLIGATORIO) |
+| estado | String | Sí | Estado de la remisión: `pendiente` al remitir; `aceptada` o `rechazada` cuando responde la dependencia destino (#987; texto libre, sin catálogo en el schema) (OBLIGATORIO) |
+| respuesta_observacion | String \| null | No | Motivo del rechazo (obligatorio en el MID) u observación al aceptar; `null` mientras está pendiente |
+| respondida_por | Number \| null | No | ID del tercero que respondió la remisión |
+| respondida_por_rol | String \| null | No | Rol con el que se respondió |
+| fecha_respuesta | Date \| null | No | Fecha en que la dependencia destino respondió |
 | activo | Boolean | Sí | Indicador de estado activo (OBLIGATORIO) |
 | fecha_creacion | Date | Sí | Fecha de creación (OBLIGATORIO) |
 | fecha_modificacion | Date | Sí | Fecha de última actualización (OBLIGATORIO) |
