@@ -89,6 +89,39 @@ export class UpdateHallazgoDTO {
     description: 'Rol del usuario que rechazó el hallazgo',
   })
   readonly rechazado_por_rol?: string | null;
+
+  @ApiProperty({
+    required: false,
+    type: [Number],
+    description:
+      'Dependencias (Oikos) a cargo de formular el hallazgo en el plan de mejoramiento. Vacío = las de la auditoría; la remisión la reemplaza por la dependencia destino',
+  })
+  readonly dependencia_responsable_id?: number[];
+
+  @ApiProperty({
+    required: false,
+    type: Date,
+    nullable: true,
+    description:
+      'Fecha en que la dependencia responsable de un hallazgo remitido declaró terminada su formulación (null = en formulación)',
+  })
+  readonly fecha_formulacion_terminada?: Date | null;
+
+  @ApiProperty({
+    required: false,
+    nullable: true,
+    description:
+      'ID de la persona que marcó la formulación del hallazgo remitido como terminada',
+  })
+  readonly formulacion_terminada_por?: number | null;
+
+  @ApiProperty({
+    required: false,
+    nullable: true,
+    description:
+      'Rol con el que se marcó la formulación del hallazgo remitido como terminada',
+  })
+  readonly formulacion_terminada_por_rol?: string | null;
 }
 
 export class HallazgoDTO {
@@ -118,6 +151,18 @@ export class HallazgoDTO {
 
   @ApiProperty()
   readonly rechazado_por_rol: string | null;
+
+  @ApiProperty({ type: [Number] })
+  readonly dependencia_responsable_id: number[];
+
+  @ApiProperty({ type: Date, nullable: true })
+  readonly fecha_formulacion_terminada: Date | null;
+
+  @ApiProperty({ nullable: true })
+  readonly formulacion_terminada_por: number | null;
+
+  @ApiProperty({ nullable: true })
+  readonly formulacion_terminada_por_rol: string | null;
 
   @ApiProperty()
   activo: boolean;

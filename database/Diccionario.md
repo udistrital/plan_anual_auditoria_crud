@@ -376,6 +376,10 @@ Hallazgo identificado por el auditor en un subtema del informe de la auditoría.
 | rechazado | Boolean | No | Indica si el auditor rechazó el hallazgo en fase de revisión (Default: false) |
 | rechazado_por | Number | No | ID del tercero que rechazó el hallazgo (Default: null) |
 | rechazado_por_rol | String | No | Código del rol del usuario que rechazó el hallazgo (Default: null) |
+| dependencia_responsable_id | Array[Number] | No | Dependencias (Oikos) a cargo de formular el hallazgo en el plan de mejoramiento. Vacío = las de `auditoria_padre.dependencia_id`; la remisión (MID `POST hallazgo-remision`) la reemplaza por la dependencia destino. Índice `{ dependencia_responsable_id: 1, activo: 1 }` (Default: []) |
+| fecha_formulacion_terminada | Date | No | Cuándo la dependencia responsable de un hallazgo remitido declaró terminada su formulación; null = en formulación. Se reinicia al remitir y el MID la ignora si es anterior al último rechazo del plan (Default: null) |
+| formulacion_terminada_por | Number | No | ID del tercero que marcó la formulación del hallazgo remitido como terminada (Default: null) |
+| formulacion_terminada_por_rol | String | No | Código del rol con el que se marcó la formulación como terminada (Default: null) |
 | activo | Boolean | No | Indicador de estado activo (Default: true) |
 | fecha_creacion | Date | No | Declarada en el schema; ningún servicio la escribe (queda vacía) |
 | fecha_modificacion | Date | No | Declarada en el schema; ningún servicio la escribe (queda vacía) |
@@ -402,7 +406,11 @@ Campo Oikos: dependencia_origen_id, dependencia_destino_id.
 | usuario_id | Number | Sí | ID del tercero que registró la remisión (OBLIGATORIO) |
 | usuario_rol | String | No | Rol del usuario al registrar |
 | observacion | String | Sí | Justificación de la remisión (OBLIGATORIO) |
-| estado | String | Sí | Estado de la remisión (texto libre, sin catálogo en el schema; ver Observaciones para el Product Owner) (OBLIGATORIO) |
+| estado | String | Sí | Estado de la remisión: `pendiente` al remitir; `aceptada` o `rechazada` cuando responde la dependencia destino (#987; texto libre, sin catálogo en el schema) (OBLIGATORIO) |
+| respuesta_observacion | String \| null | No | Motivo del rechazo (obligatorio en el MID) u observación al aceptar; `null` mientras está pendiente |
+| respondida_por | Number \| null | No | ID del tercero que respondió la remisión |
+| respondida_por_rol | String \| null | No | Rol con el que se respondió |
+| fecha_respuesta | Date \| null | No | Fecha en que la dependencia destino respondió |
 | activo | Boolean | Sí | Indicador de estado activo (OBLIGATORIO) |
 | fecha_creacion | Date | Sí | Fecha de creación (OBLIGATORIO) |
 | fecha_modificacion | Date | Sí | Fecha de última actualización (OBLIGATORIO) |
@@ -989,7 +997,7 @@ Campos o colecciones cuyo propósito de negocio no se puede confirmar sólo con 
 | # | Colección | Campo | Duda |
 |---|-----------|-------|------|
 | 1 | seguimiento_accion | (colección) | Existe el schema y el CRUD, pero el MID no la usa y en el MF sólo hay una interfaz sin uso (con campos que el schema no tiene, como `porcentaje_avance`). ¿Está vigente (avances reportados) o es obsoleta y puede retirarse? |
-| 2 | hallazgo_remision | estado | Es texto libre sin catálogo; el MF sólo escribe `pendiente`. ¿Qué valores válidos tiene (p. ej. pendiente, aceptada, rechazada) y quién los cambia? |
+| 2 | hallazgo_remision | estado | Es texto libre sin catálogo; el MID (#987) sólo escribe `pendiente`. Queda reservado para el flujo de aceptar/rechazar la remisión (#966). ¿Qué valores válidos tiene (p. ej. pendiente, aceptada, rechazada) y quién los cambia? |
 | 3 | hallazgo | no_hallazgo | El MID lo calcula como numeración jerárquica por informe al aprobar el informe final; si no está fijado, la interfaz usa la posición. ¿Se confirma que no lo define el auditor y que debe ser único por informe (hoy ningún índice lo garantiza)? |
 | 4 | informe | informe_final | Con #958 la fecha del informe final salió a `fecha_emision_final`. El paso «Informe Final» del MF está comentado y el MID ya no envía `informe_final` a la plantilla. ¿Se retira el campo? |
 | 5 | informe | fecha_emision / fecha_emision_final / fecha_aprobacion_informe | ¿Cuál es la fecha oficial del informe preliminar, del final y de la aprobación, y en qué orden se registran? |
