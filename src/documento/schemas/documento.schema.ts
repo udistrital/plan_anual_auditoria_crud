@@ -40,3 +40,5 @@ export class Documento extends Document {
 export const DocumentoSchema = SchemaFactory.createForClass(Documento);
 
 DocumentoSchema.set('versionKey', false);
+// Documentos de un registro por tipo (tablero de control, #985)
+DocumentoSchema.index({ referencia_id: 1, tipo_id: 1, activo: 1 });

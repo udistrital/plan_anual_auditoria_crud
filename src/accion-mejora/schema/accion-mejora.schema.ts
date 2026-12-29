@@ -70,3 +70,5 @@ export class AccionMejora extends Document {
 export const AccionMejoraSchema = SchemaFactory.createForClass(AccionMejora);
 
 AccionMejoraSchema.set('versionKey', false);
+// Acciones de un plan (tablero de control, #985)
+AccionMejoraSchema.index({ plan_mejoramiento_id: 1, activo: 1 });

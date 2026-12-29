@@ -36,3 +36,5 @@ export class CalificacionAccion extends Document {
 
 export const CalificacionAccionSchema =
   SchemaFactory.createForClass(CalificacionAccion);
+// Calificación vigente de una acción (tablero de control, #985)
+CalificacionAccionSchema.index({ accion_mejora_id: 1, actual: 1 });

@@ -47,3 +47,5 @@ export const PlanMejoramientoSchema =
 PlanMejoramientoSchema.set('versionKey', false);
 // Plan de una auditoría externa (consulta desde Fase 4 y desde el registro de la externa)
 PlanMejoramientoSchema.index({ auditoria_externa_id: 1 }, { sparse: true });
+// Planes de una vigencia (tablero de control, #985)
+PlanMejoramientoSchema.index({ vigencia_id: 1, activo: 1 });

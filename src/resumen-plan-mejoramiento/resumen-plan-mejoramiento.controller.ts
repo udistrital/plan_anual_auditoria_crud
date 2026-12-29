@@ -1,13 +1,23 @@
-import { Controller, Get, HttpStatus, Query, Res } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  HttpException,
+  HttpStatus,
+  Query,
+  Res,
+} from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ResumenPlanMejoramientoService } from './resumen-plan-mejoramiento.service';
 import { ResumenPlanMejoramientoQueryDto } from './dto/resumen-plan-mejoramiento.dto';
+import { TableroPlanMejoramientoService } from './tablero-plan-mejoramiento.service';
+import { TableroPlanMejoramientoQueryDto } from './dto/tablero-plan-mejoramiento.dto';
 
 @ApiTags('resumen-plan-mejoramiento')
 @Controller('resumen-plan-mejoramiento')
 export class ResumenPlanMejoramientoController {
   constructor(
     private readonly resumenPlanMejoramientoService: ResumenPlanMejoramientoService,
+    private readonly tableroService: TableroPlanMejoramientoService,
   ) {}
 
   @Get()
@@ -56,6 +66,45 @@ export class ResumenPlanMejoramientoController {
         Status: HttpStatus.NOT_FOUND,
         Message:
           'Error en servicio GetResumen: la peticion contiene un parametro incorrecto',
+        Data: error.message,
+      });
+    }
+  }
+
+  @Get('tablero')
+  @ApiOperation({
+    summary:
+      'Planes de mejoramiento de una vigencia (o uno solo) y sus acciones, con auditoría, auditores, responsables, soportes y calificación vigente ya cruzados',
+  })
+  @ApiResponse({ status: 200, description: 'Devuelve { planes, acciones }.' })
+  @ApiResponse({ status: 400, description: 'Parámetros incorrectos.' })
+  async getTablero(
+    @Res() res,
+    @Query() query: TableroPlanMejoramientoQueryDto,
+  ) {
+    try {
+      const datos = await this.tableroService.getDatos({
+        vigencia_id: Number(query.vigencia_id),
+        plan_id:
+          query.plan_id === undefined ? undefined : String(query.plan_id),
+        estado_auditoria_id: Number(query.estado_auditoria_id),
+        tipo_soporte_id: Number(query.tipo_soporte_id),
+      });
+      res.status(HttpStatus.OK).json({
+        Success: true,
+        Status: HttpStatus.OK,
+        Message: 'Peticion Exitosa',
+        Data: datos,
+      });
+    } catch (error: any) {
+      const estado =
+        error instanceof HttpException
+          ? error.getStatus()
+          : HttpStatus.INTERNAL_SERVER_ERROR;
+      res.status(estado).json({
+        Success: false,
+        Status: estado,
+        Message: 'Error en servicio GetTablero',
         Data: error.message,
       });
     }
