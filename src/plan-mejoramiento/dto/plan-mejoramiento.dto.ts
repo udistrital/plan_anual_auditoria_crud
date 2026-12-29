@@ -23,6 +23,12 @@ export class PlanMejoramientoDto {
   @ApiProperty()
   readonly fecha_limite: Date;
 
+  @ApiPropertyOptional({
+    description:
+      'Fin del plan (#979). Se cambia por el MID, que valida el tope de 12 meses y las acciones.',
+  })
+  readonly fecha_fin?: Date;
+
   @ApiProperty()
   readonly estado_id: number;
 

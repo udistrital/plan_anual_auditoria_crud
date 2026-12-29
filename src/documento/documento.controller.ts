@@ -12,6 +12,11 @@ import {
 } from '@nestjs/common';
 import { DocumentoService } from './documento.service';
 import { DocumentoDTO } from './dto/documento.dto';
+import { GuardarFirmaDocumentoDto } from './dto/firma-documento.dto';
+import {
+  FirmaDocumentoConflictoError,
+  FirmaDocumentoInvalidaError,
+} from './documento.service';
 import { FilterDto } from '../filters/filters.dto';
 import {
   ApiTags,
@@ -114,6 +119,51 @@ export class DocumentoController {
         Message:
           'Error en servicio GetOne: la peticion contiene un parametro incorrecto o no existe un registro',
         Data: error.message,
+      });
+    }
+  }
+
+  @Put('firmas/:id')
+  @ApiOperation({
+    summary:
+      'Agrega una firma solo si el documento sigue vigente y es el que se firmó (#979)',
+  })
+  @ApiParam({ name: 'id', type: 'string' })
+  @ApiBody({ type: GuardarFirmaDocumentoDto })
+  @ApiResponse({ status: 200, description: 'Firma guardada.' })
+  @ApiResponse({
+    status: 409,
+    description:
+      'El documento cambió, ya no está vigente o la dependencia ya firmó.',
+  })
+  async guardarFirma(
+    @Res() res,
+    @Param('id') id: string,
+    @Body() dto: GuardarFirmaDocumentoDto,
+  ) {
+    try {
+      const documento = await this.documentoService.guardarFirma(id, dto);
+      res.status(HttpStatus.OK).json({
+        Success: true,
+        Status: HttpStatus.OK,
+        Message: 'Firma guardada',
+        Data: documento,
+      });
+    } catch (error: any) {
+      const status =
+        error instanceof FirmaDocumentoConflictoError
+          ? HttpStatus.CONFLICT
+          : error instanceof FirmaDocumentoInvalidaError
+            ? HttpStatus.BAD_REQUEST
+            : HttpStatus.NOT_FOUND;
+      res.status(status).json({
+        Success: false,
+        Status: status,
+        Message: error.message,
+        Data:
+          error instanceof FirmaDocumentoConflictoError
+            ? { motivo: error.motivo }
+            : error.message,
       });
     }
   }
